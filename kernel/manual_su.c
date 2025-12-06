@@ -6,6 +6,7 @@
 #include <linux/uaccess.h>
 #include <linux/file.h>
 #include <linux/mm.h>
+#include <linux/random.h>
 #include <linux/slab.h>
 #include <linux/binfmts.h>
 
@@ -13,6 +14,7 @@
 #include "ksu.h"
 #include "allowlist.h"
 #include "manager.h"
+#include "allowlist.h"
 #include "app_profile.h"
 
 static bool current_verified = false;

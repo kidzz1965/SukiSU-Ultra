@@ -1,5 +1,6 @@
 #include <linux/mutex.h>
 #include <linux/task_work.h>
+#include <linux/sched/task.h>
 #include <linux/capability.h>
 #include <linux/compiler.h>
 #include <linux/fs.h>
@@ -10,6 +11,7 @@
 #include <linux/slab.h>
 #include <linux/types.h>
 #include <linux/version.h>
+#include <linux/sched.h>
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 14, 0)
 #include <linux/compiler_types.h>
 #endif
@@ -407,7 +409,7 @@ unlock:
     kfree(_cb);
 }
 
-void persistent_allow_list()
+void persistent_allow_list(void)
 {
     struct task_struct *tsk;
 
@@ -424,7 +426,7 @@ void persistent_allow_list()
         goto put_task;
     }
     cb->func = do_persistent_allow_list;
-    task_work_add(tsk, cb, TWA_RESUME);
+    task_work_add(tsk, cb, 0);
 
 put_task:
     put_task_struct(tsk);

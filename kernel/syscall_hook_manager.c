@@ -237,7 +237,9 @@ static inline bool check_syscall_fastpath(int nr)
     case __NR_execve:
     case __NR_setresuid:
     case __NR_clone:
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 2, 0)
     case __NR_clone3:
+#endif
         return true;
     default:
         return false;
@@ -289,14 +291,20 @@ static void ksu_sys_enter_handler(void *data, struct pt_regs *regs, long id)
 {
 	if (unlikely(check_syscall_fastpath(id))) {
 #ifdef KSU_TP_HOOK
-		if (ksu_su_compat_enabled) {
+if (ksu_su_compat_enabled) {
 			// Handle newfstatat
 			if (id == __NR_newfstatat) {
 				int *dfd = (int *)&PT_REGS_PARM1(regs);
-				const char __user **filename_user =
-					(const char __user **)&PT_REGS_PARM2(regs);
 				int *flags = (int *)&PT_REGS_SYSCALL_PARM4(regs);
-				ksu_handle_stat(dfd, filename_user, flags);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0) && defined(CONFIG_KSU_SUSFS)
+					// Kernel 6.1+ with SUSFS uses struct filename **
+					struct filename **filename_ptr = (struct filename **)&PT_REGS_PARM2(regs);
+					ksu_handle_stat(dfd, filename_ptr, flags);
+#else
+					// Older kernel or no SUSFS: use const char __user **
+					const char __user **filename_user = (const char __user **)&PT_REGS_PARM2(regs);
+					ksu_handle_stat(dfd, filename_user, flags);
+#endif
 				return;
 			}
 
@@ -332,12 +340,6 @@ static void ksu_sys_enter_handler(void *data, struct pt_regs *regs, long id)
 			ksu_handle_setresuid(ruid, euid, suid);
 			return;
 		}
-
-#ifdef CONFIG_KSU_MANUAL_SU
-		// Handle task_alloc via clone/fork
-    	if (id == __NR_clone || id == __NR_clone3)
-        	return ksu_handle_task_alloc(regs);
-#endif
 	}
 }
 #endif

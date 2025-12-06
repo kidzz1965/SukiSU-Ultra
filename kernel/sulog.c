@@ -13,6 +13,8 @@
 #include <linux/mm.h>
 #include <linux/mutex.h>
 #include <linux/spinlock.h>
+#include <linux/sched/task.h>
+#include <linux/sched.h>
 
 #include "klog.h"
 
@@ -222,7 +224,7 @@ static void sulog_schedule_task_work(void)
 
     cb->func = sulog_task_work_handler;
 
-    ret = task_work_add(tsk, cb, TWA_RESUME);
+    ret = task_work_add(tsk, cb, 0);
     if (ret) {
         pr_err("sulog: failed to queue task work: %d\n", ret);
         kfree(cb);
