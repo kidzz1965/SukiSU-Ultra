@@ -7,6 +7,7 @@
 #include <linux/workqueue.h>
 #include <linux/task_work.h>
 #include <linux/sched.h>
+#include <linux/sched/task.h>
 #include <linux/pid.h>
 #ifdef CONFIG_KSU_DEBUG
 #include <linux/moduleparam.h>
@@ -21,6 +22,7 @@
 #include "dynamic_manager.h"
 #include "klog.h" // IWYU pragma: keep
 #include "manager.h"
+#include "kernel_compat.h"
 #include "ksu.h"
 
 #define MAX_MANAGERS 2
